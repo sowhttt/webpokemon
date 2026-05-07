@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shumitako - Katalog Pokemon TCG</title>
+    <!-- Tailwind CSS untuk styling cepat -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f0f0f; color: white; font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .card-gradient { background: linear-gradient(180deg, #1e1e1e 0%, #121212 100%); }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Header -->
+    <header class="p-4 flex justify-between items-center sticky top-0 bg-[#0f0f0f] z-40">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center font-bold italic">s</div>
+            <h1 class="text-xl font-black tracking-tighter text-white">shumitako<span class="text-pink-500">.</span></h1>
+        </div>
+        <div class="w-10 h-10 border border-gray-700 rounded-full flex items-center justify-center text-gray-400">👤</div>
+    </header>
+
+    <!-- Banner Placeholder -->
+    <div class="px-4 mb-6">
+        <div class="w-full h-44 rounded-2xl bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 flex items-center justify-center overflow-hidden relative border border-white/10">
+            <div class="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+            <div class="text-center z-10">
+                <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-pink-400">New Arrival</p>
+                <h2 class="text-2xl font-bold italic">PHANTASMAL FLAMES</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="px-4 mb-6">
+        <div class="relative">
+            <input type="text" placeholder="Cari kartu atau set..." class="w-full bg-[#1e1e1e] border border-gray-800 rounded-xl py-3 px-10 text-sm focus:outline-none focus:border-pink-500 transition">
+            <span class="absolute left-3 top-3.5 text-gray-500">🔍</span>
+        </div>
+    </div>
+
+    <!-- Filter & Sort -->
+    <div class="px-4 mb-6 space-y-4">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar py-1">
+            <button onclick="filterSet('All')" class="set-btn px-5 py-1.5 rounded-full text-xs font-bold border border-pink-500 bg-pink-500 text-white">Semua</button>
+            <button onclick="filterSet('Ascended Heroes')" class="set-btn px-5 py-1.5 rounded-full text-xs font-bold border border-gray-800 bg-[#1e1e1e]">Ascended Heroes</button>
+            <button onclick="filterSet('Mega Dream')" class="set-btn px-5 py-1.5 rounded-full text-xs font-bold border border-gray-800 bg-[#1e1e1e]">Mega Dream</button>
+            <button onclick="filterSet('Phantasmal Flames')" class="set-btn px-5 py-1.5 rounded-full text-xs font-bold border border-gray-800 bg-[#1e1e1e]">Phantasmal Flames</button>
+        </div>
+
+        <select id="sortPrice" onchange="sortData()" class="w-full bg-[#1e1e1e] border border-gray-800 rounded-lg p-2.5 text-xs font-bold uppercase tracking-wider outline-none">
+            <option value="popular">Paling Banyak Dilihat</option>
+            <option value="low">Harga: Termurah</option>
+            <option value="high">Harga: Termahal</option>
+        </select>
+    </div>
+
+    <!-- Catalog Grid -->
+    <div id="catalog" class="px-4 grid grid-cols-2 gap-4">
+        <!-- Data akan masuk ke sini via JS -->
+    </div>
+
+    <!-- Modal Checkout -->
+    <div id="checkoutModal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
+        <div class="bg-[#1e1e1e] w-full max-w-sm rounded-3xl p-6 border border-gray-800 shadow-2xl">
+            <h3 class="text-xl font-bold mb-1">Pesan Barang</h3>
+            <p id="selectedTitle" class="text-pink-500 text-sm font-medium mb-6"></p>
+            
+            <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] text-gray-500 uppercase font-bold mb-1">Nama Lengkap</label>
+                    <input required id="buyerName" type="text" class="w-full bg-black border border-gray-800 rounded-xl p-3 text-sm focus:border-pink-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-gray-500 uppercase font-bold mb-1">WhatsApp / No. HP</label>
+                    <input required id="buyerPhone" type="tel" class="w-full bg-black border border-gray-800 rounded-xl p-3 text-sm focus:border-pink-500 outline-none" placeholder="0812...">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="flex-1 py-3 text-sm font-bold text-gray-400">Batal</button>
+                    <button type="submit" class="flex-1 bg-white text-black py-3 rounded-xl text-sm font-bold hover:bg-pink-500 hover:text-white transition">Kirim Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Statis (Inisiatif: Menambah data sesuai foto)
+        const products = [
+            { id: 1, name: "Starter Deck ex Mega Lucario", price: 95000, set: "Mega Dream", views: 1500, img: "https://images.tokopedia.net/img/cache/700/VqbjtP/2023/11/24/09c3e986-e910-4e89-8d82-8924b45785a2.jpg" },
+            { id: 2, name: "Starter Deck ex Mega Venusaur", price: 95000, set: "Mega Dream", views: 1200, img: "https://images.tokopedia.net/img/cache/700/VqbjtP/2023/11/24/5b211f67-883a-446a-9350-093551532050.jpg" },
+            { id: 3, name: "Ascended Heroes Booster", price: 45000, set: "Ascended Heroes", views: 3000, img: "https://images.tokopedia.net/img/cache/700/VqbjtP/2024/2/1/157f4955-e457-4b77-8461-8285514f762a.jpg" },
+            { id: 4, name: "Phantasmal Flames ETB", price: 850000, set: "Phantasmal Flames", views: 800, img: "https://images.tokopedia.net/img/cache/700/VqbjtP/2022/10/3/6e6371f6-d41c-4384-969c-072049c95350.jpg" },
+            { id: 5, name: "Charizard ex Alt Art", price: 2500000, set: "Phantasmal Flames", views: 5000, img: "https://images.tokopedia.net/img/cache/700/VqbjtP/2023/9/5/11568297-c89b-4497-8c38-892706857852.jpg" }
+        ];
+
+        let currentFilter = 'All';
+        let selectedProduct = "";
+
+        function renderCatalog(data) {
+            const container = document.getElementById('catalog');
+            container.innerHTML = '';
+            
+            data.forEach(p => {
+                container.innerHTML += `
+                    <div class="card-gradient rounded-2xl p-3 border border-gray-800 flex flex-col">
+                        <div class="w-full aspect-square bg-gray-900 rounded-lg mb-3 overflow-hidden">
+                            <img src="${p.img}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/150?text=Pokemon'">
+                        </div>
+                        <p class="text-[9px] font-bold text-pink-500 uppercase tracking-widest">${p.set}</p>
+                        <h4 class="text-xs font-semibold mt-1 h-8 line-clamp-2">${p.name}</h4>
+                        <p class="text-sm font-black mt-2">Rp ${p.price.toLocaleString('id-ID')}</p>
+                        <button onclick="openModal('${p.name}')" class="mt-4 bg-white text-black text-[10px] font-black py-2.5 rounded-lg uppercase tracking-tighter">Beli Sekarang</button>
+                    </div>
+                `;
+            });
+        }
+
+        function filterSet(set) {
+            currentFilter = set;
+            // Update UI Button
+            document.querySelectorAll('.set-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-500', 'text-white', 'border-pink-500');
+                btn.classList.add('bg-[#1e1e1e]', 'border-gray-800');
+                if(btn.innerText === (set === 'All' ? 'Semua' : set)) {
+                    btn.classList.add('bg-pink-500', 'text-white', 'border-pink-500');
+                }
+            });
+            sortData();
+        }
+
+        function sortData() {
+            let filtered = currentFilter === 'All' ? [...products] : products.filter(p => p.set === currentFilter);
+            const sortVal = document.getElementById('sortPrice').value;
+
+            if(sortVal === 'low') filtered.sort((a,b) => a.price - b.price);
+            if(sortVal === 'high') filtered.sort((a,b) => b.price - a.price);
+            if(sortVal === 'popular') filtered.sort((a,b) => b.views - a.views);
+
+            renderCatalog(filtered);
+        }
+
+        function openModal(name) {
+            selectedProduct = name;
+            document.getElementById('selectedTitle').innerText = name;
+            document.getElementById('checkoutModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('checkoutModal').classList.add('hidden');
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('buyerName').value;
+            const phone = document.getElementById('buyerPhone').value;
+            
+            // Simulasi pengiriman data
+            alert(`Pesanan Terkirim!\nProduk: ${selectedProduct}\nPembeli: ${name}\nAdmin akan segera menghubungi ke ${phone}`);
+            
+            closeModal();
+            document.getElementById('orderForm').reset();
+        }
+
+        // Inisialisasi awal
+        renderCatalog(products);
+    </script>
+</body>
+</html>
